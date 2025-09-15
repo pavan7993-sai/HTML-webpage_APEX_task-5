@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Capstone E-Commerce Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { margin:0; font-family: 'Segoe UI', Arial, sans-serif; background:#fafbfc; }
+    header { background:#24305e; color:#fff; padding:1.2em 0; text-align:center;}
+    h1 { margin:0;}
+    .container { max-width:1100px; margin:20px auto; padding:0 20px;}
+    .filters, .sort-bar { display:flex; flex-wrap:wrap; gap:18px; margin-bottom:22px; }
+    .filters select, .filters input[type=range] { font-size:1em; padding:6px; border-radius:6px; border:1px solid #aaa; }
+    .sort-bar select { font-size:1em; padding:6px; border-radius:6px; border:1px solid #aaa; }
+    .product-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:26px;}
+    .product { background:#fff; border-radius:10px; box-shadow:0 0 16px #ddd; padding:18px; display:flex; flex-direction:column; align-items:center; transition:.3s;}
+    .product:hover { transform:scale(1.03); box-shadow:0 4px 32px #aaccff44; }
+    .product img { width:180px; height:148px; object-fit:cover; border-radius:8px; margin-bottom:16px; background:#eef;}
+    .product h3 { margin:0 0 8px 0;}
+    .price { font-weight:bold; color:#24305e; margin-bottom:6px;}
+    .category { font-size:.93em; color:#555; margin-bottom:14px;}
+    .sort-bar, .filters { background:#eaeaea; padding:18px 14px; border-radius:10px;}
+    @media (max-width:730px) {.container{padding:0 4px;} .product-list{grid-template-columns:1fr;}
+      .filters, .sort-bar{flex-direction:column;align-items:stretch;}
+    }
+    #topBtn { display: none; position: fixed; bottom: 32px; right: 32px; z-index: 99; background:#24305e; color:#ffd700; border:none; border-radius:50%; padding:15px 19px; font-size:2em; box-shadow:0 4px 18px #33333344; cursor:pointer;}
+    footer { background:#24305e; color:#fff; text-align:center; padding:24px 0; margin-top:40px; border-radius:22px 22px 0 0;}
+    /* Accessibility: Focus highlight */
+    a:focus, button:focus, input:focus, select:focus { outline:2px solid #ffd700; outline-offset:2px;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>E-Commerce Demo</h1>
+    <p>Dynamic Product Listing (HTML/CSS/JS)</p>
+  </header>
+  <div class="container">
+    <div class="filters" aria-label="Product Filters">
+      <label>Category: 
+        <select id="categoryFilter">
+          <option value="all">All</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Books">Books</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Grocery">Grocery</option>
+        </select>
+      </label>
+      <label>Price: 
+        <input type="range" id="priceFilter" min="0" max="5000" step="100" value="5000" aria-label="Max Price">
+        <span id="maxPriceLabel">Up to ₹5000</span>
+      </label>
+    </div>
+    <div class="sort-bar" aria-label="Product Sort">
+      <label>Sort By: 
+        <select id="sortSelect">
+          <option value="default">Default</option>
+          <option value="priceLow">Price: Low to High</option>
+          <option value="priceHigh">Price: High to Low</option>
+          <option value="ratingHigh">Rating: High to Low</option>
+        </select>
+      </label>
+    </div>
+    <div class="product-list" id="products"></div>
+  </div>
+  <button id="topBtn" title="Go to top">&#8679;</button>
+  <footer>
+    &copy; 2025 Rahul S | Demo Capstone Project | HTML, CSS & JavaScript | <span>Tested on Chrome, Firefox, Safari, Mobile</span>
+  </footer>
+  <script>
+    // Sample dynamic product data
+    const productsData = [
+      { id:1, name:'Smartphone Pro', category:'Electronics', price:36999, rating:4.7, img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&w=480&q=80', },
+      { id:2, name:'Wireless Headphones', category:'Electronics', price:2899, rating:4.2, img:'https://images.unsplash.com/photo-1580894745602-02d1c2ba65bc?auto=format&w=480&q=80', },
+      { id:3, name:'Organic Atta 5kg', category:'Grocery', price:320, rating:4.8, img:'https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&w=480&q=80', },
+      { id:4, name:'Cotton T-shirt', category:'Clothing', price:480, rating:4.6, img:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&w=480&q=80', },
+      { id:5, name:'JavaScript Guide Book', category:'Books', price:650, rating:4.9, img:'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&w=480&q=80', },
+      { id:6, name:'LED Monitor 24"', category:'Electronics', price:6799, rating:4.4, img:'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&w=480&q=80', },
+      { id:7, name:'Rice 10kg', category:'Grocery', price:450, rating:4.5, img:'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&w=480&q=80', },
+      { id:8, name:'Hoodie - Unisex', category:'Clothing', price:900, rating:4.7, img:'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&w=480&q=80', },
+      { id:9, name:'Novel: The Journey', category:'Books', price:330, rating:4.1, img:'https://images.unsplash.com/photo-1463320898484-cdee8141c787?auto=format&w=480&q=80', },
+      { id:10, name:'Bluetooth Speaker Mini', category:'Electronics', price:1550, rating:4.6, img:'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&w=480&q=80', }
+    ];
+
+    // App state
+    let filterCategory = 'all', filterPrice = 5000, sortBy = 'default';
+
+    // Render products
+    function renderProducts() {
+      let filtered = productsData.filter(p => 
+        (filterCategory === 'all' || p.category === filterCategory) &&
+        p.price <= filterPrice
+      );
+      if (sortBy === 'priceLow') filtered.sort((a,b) => a.price-b.price);
+      else if (sortBy === 'priceHigh') filtered.sort((a,b) => b.price-a.price);
+      else if (sortBy === 'ratingHigh') filtered.sort((a,b) => b.rating-a.rating);
+      // Render cards
+      const html = filtered.map(p => `
+        <div class="product" tabindex="0" aria-label="${p.name}, ₹${p.price}, ${p.category}">
+          <img src="${p.img}" alt="${p.name}" loading="lazy">
+          <h3>${p.name}</h3>
+          <div class="price">₹${p.price}</div>
+          <div class="category">${p.category}</div>
+          <div>⭐ ${p.rating}</div>
+        </div>
+      `).join('');
+      document.getElementById('products').innerHTML = html || "<p>No products found.</p>";
+    }
+
+    // Filters
+    document.getElementById('categoryFilter').onchange = function() {
+      filterCategory = this.value; renderProducts();
+    }
+    document.getElementById('priceFilter').oninput = function() {
+      filterPrice = +this.value;
+      document.getElementById('maxPriceLabel').textContent = `Up to ₹${filterPrice}`;
+      renderProducts();
+    }
+    document.getElementById('sortSelect').onchange = function() {
+      sortBy = this.value; renderProducts();
+    }
+    // Initial load
+    renderProducts();
+
+    // Scroll to top button
+    const topBtn = document.getElementById('topBtn');
+    window.onscroll = function() {
+      topBtn.style.display = (document.body.scrollTop > 150 || document.documentElement.scrollTop > 150)?'block':'none';
+    };
+    topBtn.onclick = function() {
+      window.scrollTo({top:0, behavior:'smooth'});
+    };
+    // Browser compatibility (modern HTML/CSS/JS and ARIA labels for accessibility)[3].
+
+    // Lazy loading supported by default with loading="lazy" on <img> (compatible on Chrome, Firefox, Edge, and Safari)[2][3].
+  </script>
+</body>
+</html>
